@@ -244,6 +244,7 @@ input[type=password]{font:inherit;padding:8px 10px;border-radius:8px;border:1px 
 .bx button{width:100%;padding:11px;border-radius:8px;border:0;background:#f2c230;color:#1b1500;font-weight:800;font-size:15px}
 .rchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .rchips button{width:auto;padding:6px 10px;font-size:13px;background:#1d2a3d;color:#e2e8f0;border:1px solid #3b4f73;font-weight:600}
+.seat.vac{opacity:.3;filter:grayscale(1)}.seat.vac .hole,.seat.vac .rest{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1121,7 +1122,7 @@ function toggleAuto(){
   if(waiting&&waiting.kind!=='reveal'&&waiting.kind!=='think')act(waiting.kind==='bet'?'check':'call');       // 내 차례 대기 중이었다면 AI로 넘김
   else render();
 }
-function initPlayers(){OPP=[];RN=[];BBUST=[];BRDY=[];
+function initPlayers(){OPP=[];RN=[];BBUST=[];BRDY=[];BGONE=[];
   N=Math.min(10,Math.max(6,Math.round(+$('c-n').value)||10));gen=null;waiting=null;
   const c=cfg();
   P=Array.from({length:N},()=>({chips:c.start,rb:0,in:false,folded:true,h:[],bet:0,st:0,act:'',rank:999,rnd:false,tot:0,sv:'',eq:null,win:0,stg:'',desc:''}));
@@ -1135,18 +1136,17 @@ const STG={idle:'대기 중',pre:'프리플랍',flop:'플랍',turn:'턴',river:'
 const mob=()=>(window.innerWidth||1000)<=760;
 
 const DEFN=['다낭킹','포커페이스','김사장','올인박','미스리','블러퍼','새벽형','쫄보','큰손마담','깡통이'];
-const NAMES_M=['다낭킹','김사장','올인박','포커페이스','새벽형','쫄보','깡통이','판돈왕','박대리','최부장','이과장','칩도둑','한방맨','야간왕','돈벼락','홀덤고수'];
-const NAMES_F=['미스리','큰손마담','블러퍼','여왕벌','한송이','도도걸','은하수','소주한잔','복순이','달콤이','배짱언니','올인녀','윤사장','밤꽃'];
+const NAMES_M=["돌부처", "철벽", "모범생", "거북이", "계산기", "교수님", "프로선생", "포커페이스", "다낭킹", "김사장", "폭주족", "불도저", "칼바람", "올인박", "한방맨", "블러퍼", "허세왕", "연기자", "뻥카대장", "콜머신", "호기심", "끝까지", "구경꾼", "쫄보", "초보운전", "박대리", "최부장", "소주한잔", "새벽형"];const NAMES_F=NAMES_M;
 let RN=[];
 const rndOn=()=>{const e=$('c-rnd');return !e||e.value!=='0'};
 function rnName(i){ // 리셋/재입장 후 처음 필요할 때 얼굴 성별에 맞춰 겹치지 않게 뽑음
   if(RN[i])return RN[i];
-  const used=new Set(RN.filter(Boolean));{const e0=$('n-0');if(e0&&e0.value.trim())used.add(e0.value.trim())}const img=faceImg(i),f=(CHR[faceOf(i)]||{}).g==='f';
+  const used=new Set(RN.filter(Boolean));if(typeof BNICK==='string'&&BNICK)used.add(BNICK);{const e0=$('n-0');if(e0&&e0.value.trim())used.add(e0.value.trim())}const img=faceImg(i),f=(CHR[faceOf(i)]||{}).g==='f';
   let pool=(img?NAMES_M.concat(NAMES_F):(f?NAMES_F:NAMES_M)).filter(n=>!used.has(n));
   if(!pool.length)pool=NAMES_M.concat(NAMES_F).filter(n=>!used.has(n));
   return RN[i]=pool.length?pool[Math.floor(Math.random()*pool.length)]:(i+1)+'번';
 }
-const nameOf=i=>{if(i>0&&rndOn())return rnName(i);const e=$('n-'+i);return(e&&e.value.trim())||DEFN[i]||(i+1)+'번'};
+const nameOf=i=>{if(i>0&&typeof BGONE!=='undefined'&&BGONE[i])return '빈자리';if(i===0&&typeof BNICK==='string'&&BNICK)return BNICK;if(i>0&&rndOn())return rnName(i);const e=$('n-'+i);return(e&&e.value.trim())||DEFN[i]||(i+1)+'번'};
 const faceImg=i=>{const e=$('im-'+i),v=e&&e.value;return v&&/^data:image\/(jpeg|png|webp);base64,/.test(v)?v:''};
 const faceHTML=(i,mood)=>{const im=faceImg(i);return im?`<img src="${im}" alt="">`:faceSVG(faceOf(i),mood)};
 const faceOf=i=>{const e=$('f-'+i);const v=e&&e.value!==''?+e.value:i;return v>=0&&v<10?v:i};
@@ -1332,7 +1332,7 @@ function seat(i){
   const canAdd=p.chips<=0&&!(inHand()&&p.in);
   const bust=started&&canAdd; // 칩 0 → 이번 핸드부터 참가 불가
   let pos='';{const css=(i>0?(q=>`left:${q[0].toFixed(1)}%;top:${q[1].toFixed(1)}%;`)(seatPos(i)):'')+(won?`--fxd:${fxd}ms;`:'');if(css)pos=` style="${css}"`}
-  return `<div class="${cls.join(' ')}"${pos}>${(i===0&&hand>0&&i===btnI&&p.in)?'<span class="dmk d1" title="딜러 버튼">D</span>':''}
+  return `<div class="${cls.join(' ')}${(typeof BGONE!=='undefined'&&BGONE[i])?' vac':''}"${pos}>${(i===0&&hand>0&&i===btnI&&p.in)?'<span class="dmk d1" title="딜러 버튼">D</span>':''}
   ${thk?`<div class="thkb">🤔 ${esc(waiting.msg||'깊은 고민 중…')}</div>`:mg?`<div class="thkb mg${mg.k}">${mg.k==='w'?'😎':'😭'} ${esc(mg.t)}</div>`:''}
   <div class="sh"><span class="${bust?'bn':''}">${i+1}번${i===0?' ('+(ME?esc(ME.gameId):'나')+')':''}${(i>0||!ME)?`<span class="nm">${esc(nameOf(i))}</span>`:''}</span><span>${tags}</span></div>
   <div class="hr">${(i>0&&hand>0&&i===btnI&&p.in)?`<div class="fc ${mood} dfc"><span>D</span></div>`:`<div class="fc ${mood}">${faceHTML(i,mood)}</div>`}<div class="hole">${show?p.h.map(x=>open?card(x):'<span class="cd bk"></span>').join(''):'<span class="cd e"></span><span class="cd e"></span>'}</div></div>
@@ -1819,16 +1819,19 @@ try{const cf=$('c-fold');if(cf&&cf.addEventListener)cf.addEventListener('change'
 try{const cr=$('c-rnd');if(cr&&cr.addEventListener)cr.addEventListener('change',()=>{RN=[];render()})}catch(e){}
 
 // ===================== 베타 전용 =====================
-var BBUST=[],BRDY=[],BQ=null,BMSG='',BNICK='',BSESS=Date.now(),BMEM={};
+var BGONE=[],BBUST=[],BRDY=[],BQ=null,BMSG='',BNICK='',BSESS=Date.now(),BMEM={};
 const BDAY=864e5,BMAX=3,BRCV='loversay922@gmail.com',BVER_='v.BETA.01';
 const bget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return BMEM[k]!==undefined?BMEM[k]:d}};
 const bset=(k,v)=>{BMEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function betaNewAvatar(i){const used=new Set(P.map((_,j)=>faceOf(j))),pool=[0,1,2,3,4,5,6,7,8,9].filter(k=>!used.has(k));if(!pool.length)return;const k=pool[Math.floor(Math.random()*pool.length)],e=$('f-'+i);if(e)e.value=String(k);RN[i]=null}
+function betaNewAvatar(i){const used=new Set(P.map((_,j)=>faceOf(j))),pool=[0,1,2,3,4,5,6,7,8,9].filter(k=>!used.has(k));if(pool.length){const k=pool[Math.floor(Math.random()*pool.length)],e=$('f-'+i);if(e)e.value=String(k)}const old=RN[i];RN[i]=null;for(let t=0;t<6;t++){const nn=rnName(i);if(nn!==old)break;RN[i]=null}}
 // 봇(2~N번) 칩이 0이 되면: 1회 즉시 충전 / 2회 5분 뒤 아바타 변경+충전 / 3회 10분 뒤 아바타 변경+충전 / 4회부터 10분마다 충전
 function betaBots(){const c=cfg(),now=Date.now();
-  for(let i=1;i<P.length;i++){if(P[i].chips>0)continue;
-    if(!BRDY[i]){const n=BBUST[i]=(BBUST[i]||0)+1;if(n===1){rebuy(i,c,'올인 패배 1회·즉시');continue}BRDY[i]=now+(n===2?5:10)*6e4;continue}
-    if(now>=BRDY[i]){const n=BBUST[i];BRDY[i]=0;if(n===2||n===3)betaNewAvatar(i);rebuy(i,c,'올인 패배 '+n+'회')}}}
+  for(let i=1;i<P.length;i++){if(BGONE[i]||P[i].chips>0)continue;
+    if(!BRDY[i]){const n=BBUST[i]=(BBUST[i]||0)+1;
+      if(n>=3){BGONE[i]=true;continue}
+      if(n===1){betaNewAvatar(i);rebuy(i,c,'올인 패배 1회·즉시 새 봇');continue}
+      BRDY[i]=now+5*6e4;continue}
+    if(now>=BRDY[i]){BRDY[i]=0;betaNewAvatar(i);rebuy(i,c,'올인 패배 2회·새 봇')}}}
 // ---- 공지 (관리자가 입력 → 접속자 전원에게 팝업) ----
 var BNDB=null,BN=null;const BDEF="안녕하세요. 꿈꾸던 홀덤 마스터입니다.\n\n첨단 AI 봇으로, 전문 프로를 모델 삼아 학습한 프로급 실력의 AI 봇입니다. 실전 홀덤 전에 충분히 연습해 보시길 바랍니다. AI 봇 상대로 3위까지 생존하는 플레이어에게는 상품을 지급합니다.\n\n꼭 사진을 찍어서 보내 주세요.\n\nloversay922@gmail.com\n\n하루 충전 횟수는 3/3, 초기화는 3/3으로 제한되어 있습니다.\n\nAI 봇이라고 만만하게 보시면 절대 안 됩니다.\n\n그럼 즐거운 게임 되세요.";
 function betaNoticeShow(){
@@ -1875,7 +1878,7 @@ function betaUI(){
   if(BMSG==='bust'){warn=true;h='💸 칩이 모두 떨어졌어요. '+(ch>0?'<b>내 칩 충전</b>(남은 '+ch+'회)을 누르거나 ':'')+(rs>0?'<b>전체 초기화</b>(남은 '+rs+'회)로 새로 시작하세요.':'')+((ch<=0&&rs<=0)?'<b>24시간 후 다시 이용 가능</b>합니다 ('+wait+' 남음). 봇들은 기다리고 있어요.':'')}
   else if(BMSG==='champ'){h='🏆 모든 봇을 이겼어요! <b>전체 초기화</b>로 새 게임을 시작하세요. ('+rs+'/'+BMAX+')'}
   else if(ch<=0&&rs<=0){warn=true;h+=' · <b>24시간 후 다시 이용 가능</b>'}
-  box.className=warn?'warn':'';box.innerHTML=(BNICK?'👤 '+esc(BNICK)+' · ':'')+h;
+  box.className=warn?'warn':'';box.innerHTML=(BNICK?'<span class="bnk" style="cursor:pointer" title="눌러서 닉네임 변경">👤 '+esc(BNICK)+' ✎</span> · ':'')+h;
 }
 function betaCharge(){
   const q=bq();if(BMAX-q.ch<=0){toast('충전 횟수를 모두 사용했어요. 24시간 후 다시 이용 가능합니다.');return}
@@ -1922,15 +1925,17 @@ function betaExport(){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'꿈홀마 기록',text:'받는 사람: '+BRCV}).catch(e=>{if(e&&e.name!=='AbortError')dl()});return}}catch(e){}
   dl();
 }
-function betaAsk(){
-  const nk=bget('dn_beta_nick','');if(nk){BNICK=nk;betaUI();return}
+function betaAsk(force){
+  const nk=bget('dn_beta_nick','');if(nk&&!force){BNICK=nk;betaUI();return}
   const m=document.createElement('div');m.className='bx';
   m.innerHTML='<div><div style="font-weight:800;font-size:17px">🃏 꿈홀마 베타 테스트</div><div style="font-size:13px;color:#94a3b8;margin-top:6px;line-height:1.5">닉네임을 정해 주세요. 게임 기록(칩은 가상)이 제작자(마스터)에게 전달되어 봇 개선에만 쓰입니다. 비밀번호·개인정보는 받지 않아요.</div><input id="bnk" maxlength="10" placeholder="닉네임 (2~10자)" autocomplete="off"><button id="bnk-ok">시작하기</button></div>';
   document.body.appendChild(m);
-  const go=()=>{const v=m.querySelector('#bnk').value.trim();if(v.length<2){toast('닉네임을 2자 이상 입력해 주세요.');return}BNICK=v;bset('dn_beta_nick',v);m.remove();betaUI();betaNoticeShow()};
+  if(force){m.querySelector('#bnk').value=BNICK;m.addEventListener('click',e=>{if(e.target===m)m.remove()})}
+  const go=()=>{const v=m.querySelector('#bnk').value.trim();if(v.length<2){toast('닉네임을 2자 이상 입력해 주세요.');return}if(RN.some(n=>n===v)){toast('봇 이름과 같아요. 다른 닉네임으로 해주세요.');return}BNICK=v;bset('dn_beta_nick',v);m.remove();betaUI();try{render()}catch(e){}if(!force)betaNoticeShow()};
   m.querySelector('#bnk-ok').onclick=go;m.querySelector('#bnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 }
 function betaInit(){
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.bnk');if(t&&BNICK)betaAsk(true)});
   $('b-reset').onclick=betaReset;$('b-arc').onclick=betaCharge;
   const rb=$('b-cp').parentNode;
   const ex=document.createElement('button');ex.className='mini';ex.id='b-ex';ex.textContent='📤 기록 보내기';rb.appendChild(ex);
