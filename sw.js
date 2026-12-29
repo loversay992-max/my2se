@@ -1,4 +1,4 @@
-const C='kkumholma-beta105a';const A=['./','./index.html','./manifest.webmanifest','./icons/app-192.png','./icons/app-mask-192.png','./moon.m4a','./hu.txt','./k6.txt'];
+const C='kkumholma-beta106a';const A=['./','./index.html','./manifest.webmanifest','./icons/app-192.png','./icons/app-mask-192.png','./moon.m4a','./hu.txt','./k6.txt'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;const q=e.request,u=new URL(q.url);if(u.pathname.endsWith('/sw.js'))return;e.respondWith((q.mode==='navigate'?fetch(q.url,{cache:'no-cache',credentials:'same-origin'}):fetch(q)).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))))});
